@@ -1,0 +1,44 @@
+# VeggieNose Web App - Git Ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# FastAPI / Uvicorn
+*.log
+
+# Session data
+backend/session.json
+
+# Exported CSV files
+backend/exports/*.csv
+!backend/exports/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ngrok
+ngrok.exe
+ngrok
+
+# Environment variables
+.env
+.env.local

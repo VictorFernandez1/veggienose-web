@@ -1,0 +1,21 @@
+# VeggieNose Web App Backend Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+
+# WebSocket Support
+websockets>=12.0
+
+# Serial Communication
+pyserial>=3.5
+
+# Data Processing
+pandas>=2.0.0
+
+# Async File Operations
+aiofiles>=23.2.1
+
+# File Upload Support
+python-multipart>=0.0.6

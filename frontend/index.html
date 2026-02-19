@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeggieNose Web Interface</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row bg-primary text-white p-3 mb-3">
+            <div class="col-md-8">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-graph-up"></i> VeggieNose Web Interface
+                </h1>
+            </div>
+            <div class="col-md-4 text-end">
+                <span id="connection-status" class="badge bg-secondary">
+                    <i class="bi bi-circle-fill"></i> Connecting...
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Panel - Controls -->
+            <div class="col-lg-4">
+
+                <!-- COM Port Section -->
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <i class="bi bi-usb-plug"></i> Serial Connection
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="port-select" class="form-label">COM Port:</label>
+                            <select id="port-select" class="form-select">
+                                <option value="">Select port...</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button id="btn-refresh-ports" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh Ports
+                            </button>
+                            <button id="btn-connect" class="btn btn-success">
+                                <i class="bi bi-plug"></i> Connect
+                            </button>
+                            <button id="btn-disconnect" class="btn btn-danger" style="display: none;">
+                                <i class="bi bi-dash-circle"></i> Disconnect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experiment Parameters -->
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <i class="bi bi-sliders"></i> Experiment Parameters
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label">TMin:</label>
+                                <input type="number" id="param-tmin" class="form-control" value="200">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">TMax:</label>
+                                <input type="number" id="param-tmax" class="form-control" value="400">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">VMin:</label>
+                                <input type="number" id="param-vmin" class="form-control" value="0.5" step="0.1">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">VMax:</label>
+                                <input type="number" id="param-vmax" class="form-control" value="1.5" step="0.1">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Steps:</label>
+                                <input type="number" id="param-steps" class="form-control" value="21">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Cycles:</label>
+                                <input type="number" id="param-cycles" class="form-control" value="4">
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Sweep Type:</label>
+                            <select id="sweep-type" class="form-select">
+                                <option value="TR">TR (Triangle)</option>
+                                <option value="SQ">SQ (Square)</option>
+                                <option value="SWT">SWT (Sawtooth)</option>
+                                <option value="SN">SN (Sine)</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button id="btn-send-params" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Send Parameters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LED Control -->
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <i class="bi bi-lightbulb"></i> LED Brightness Control
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Brightness: <span id="led-value">0</span>%</label>
+                        <input type="range" id="led-slider" class="form-range" min="0" max="100" value="0" step="10">
+                        <div class="d-grid mt-2">
+                            <button id="btn-send-led" class="btn btn-warning">
+                                <i class="bi bi-lightning"></i> Send LED Command
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experiment Control -->
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <i class="bi bi-play-circle"></i> Experiment Control
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button id="btn-start-exper" class="btn btn-success btn-lg">
+                                <i class="bi bi-play-fill"></i> Start Experiment
+                            </button>
+                            <button id="btn-stop-exper" class="btn btn-danger" style="display: none;">
+                                <i class="bi bi-stop-fill"></i> Stop Experiment
+                            </button>
+                            <button id="btn-export" class="btn btn-info">
+                                <i class="bi bi-download"></i> Export Data (CSV)
+                            </button>
+                        </div>
+
+                        <!-- Timer Display -->
+                        <div id="timer-container" class="mt-3" style="display: none;">
+                            <div class="alert alert-info mb-2">
+                                <strong id="timer-phase">Pre-experiment</strong><br>
+                                <span id="timer-text">Remaining: --:--</span>
+                            </div>
+                            <div class="progress">
+                                <div id="timer-progress" class="progress-bar progress-bar-striped progress-bar-animated"
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Communication Log -->
+                <div class="card">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-terminal"></i> Communication Log</span>
+                        <button id="btn-clear-log" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-trash"></i> Clear
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="log-terminal" class="log-terminal"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Plots -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <i class="bi bi-graph-up-arrow"></i> Real-Time Sensor Plots
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-0"></canvas>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-2"></canvas>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-8"></canvas>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-9"></canvas>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-10"></canvas>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <canvas id="chart-11"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="/static/charts.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
