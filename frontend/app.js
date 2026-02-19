@@ -202,6 +202,7 @@ function setupEventListeners() {
 
     // Parameters
     document.getElementById('btn-send-params').addEventListener('click', sendParameters);
+    document.getElementById('sweep-type').addEventListener('change', sendSweepType);
 
     // Experiment control
     document.getElementById('btn-start-exper').addEventListener('click', startExperiment);
@@ -273,10 +274,9 @@ function sendLED() {
 }
 
 /**
- * Send experiment parameters and sweep type (with 1 second delay)
+ * Send experiment parameters (without sweep type)
  */
 function sendParameters() {
-    // Send parameters
     const params = {
         type: 'config_params',
         TMin: parseFloat(document.getElementById('param-tmin').value),
@@ -287,12 +287,6 @@ function sendParameters() {
         Cycles: parseInt(document.getElementById('param-cycles').value)
     };
     sendMessage(params);
-
-    // Wait 1 second before sending sweep type
-    setTimeout(() => {
-        const mode = document.getElementById('sweep-type').value;
-        sendMessage({ type: 'sweep_type', mode });
-    }, 1000);
 }
 
 /**
