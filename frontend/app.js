@@ -447,8 +447,61 @@ function handleExperimentComplete() {
     document.getElementById('btn-stop-exper').style.display = 'none';
     document.getElementById('timer-container').style.display = 'none';
 
-    // Show notification
-    showAlert('Experiment completed successfully!', 'success');
+    // Show modal popup
+    if (typeof bootstrap !== 'undefined') {
+        const modalHtml = `
+            <div class="modal fade" id="completionModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title">
+                                <i class="bi bi-check-circle-fill"></i> Experiment Complete
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <h4 class="mb-3">🎉 Experiment Finished Successfully!</h4>
+                            <p class="lead">The experiment has completed.</p>
+                            <p class="mb-3"><strong>Please save your data now to avoid losing the results.</strong></p>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Click "Export Data (CSV)" to download your experiment data.
+                            </div>
+                        </div>
+                        <div class="modal-footer justify-content-center">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('btn-export').click(); bootstrap.Modal.getInstance(document.getElementById('completionModal')).hide();">
+                                <i class="bi bi-download"></i> Export Data (CSV)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Remove existing modal if present
+        const existingModal = document.getElementById('completionModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+        // Show modal
+        const modalElement = document.getElementById('completionModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        // Clean up after modal is hidden
+        modalElement.addEventListener('hidden.bs.modal', () => {
+            modalElement.remove();
+        });
+    } else {
+        // Fallback to alert if Bootstrap is not loaded
+        alert('Experiment completed successfully! Please export your data.');
+    }
+
+    appendLog('✓ EXPERIMENT COMPLETE: All data collected', 'success');
 
     // Browser notification if supported and page not focused
     if ('Notification' in window && document.hidden) {
